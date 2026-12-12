@@ -4,6 +4,12 @@ All notable changes to this stratum-pool fork, newest first. [sha256-nomp](https
 
 ## [Unreleased]
 
+## v1.5.8
+
+### Fixed
+
+- **Pool forks grew to over 1 GB of memory.** Daemon RPC used an HTTP agent with `keepAlive: false`, so every call opened a new TCP connection: with aux polls every few seconds per parent pool and per fork, that was hundreds of connections a minute. The churn left each fork holding hundreds of MB of freed memory, until the server swapped. RPC connections are now kept alive and reused (`maxFreeSockets` 2 per daemon, idle sockets closed after 10 s, well before bitcoind's 30 s `-rpcservertimeout`). A request that fails with `ECONNRESET`/`EPIPE` on a reused socket (the daemon closed it just then) is sent once more on a fresh connection
+
 ### Changed
 
 - `package-lock.json` is tracked again
