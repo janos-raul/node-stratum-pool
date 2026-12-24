@@ -4,6 +4,8 @@ All notable changes to this stratum-pool fork, newest first. [sha256-nomp](https
 
 ## [Unreleased]
 
+## v1.5.10
+
 ### Fixed
 
 - **The pool offered a version bit it did not accept.** With `versionMask` `0x3fffe000` (the old default and example value) a miner that asked for the full mask was granted bit 29, but the share check ignored that bit, so shares that rolled it were refused as low difficulty. The pool now offers at most the BIP320 mask `0x1fffe000`, whatever the coin config says
