@@ -4,6 +4,13 @@ All notable changes to this stratum-pool fork, newest first. [sha256-nomp](https
 
 ## [Unreleased]
 
+### Fixed
+
+- **Rigs on different threads could get the same work.** Each cluster fork started its extranonce1 counter from a random number of which only 5 bits were kept, so with 4 forks about 18% of restarts gave two forks the same counter: their miners got the same extranonce1 in pairs and partly hashed the same work (seen live as the same share, and once the same block, from two rigs). Extranonce1 now starts with the fork ID, so forks can never overlap (up to 256 forks); the rest counts up from a random start. A configured `instanceId` (0-255) sets that start instead
+- **A repeated share could be accepted again.** The duplicate check compared the submitted text, so the same share in upper-case hex, or with a version whose changed bits are not used in the header, counted as new and was credited again. It now compares the values that go into the block header
+- **Rigs with the same worker name and firmware shared version-rolling settings.** On connect, a rig took over the settings last saved under that name, replacing the ones it had just negotiated: next to a rig without version rolling, its shares were refused as low difficulty. Saved settings are now used only for a miner that reconnects without `mining.configure`, the saved difficulty is no longer restored, and old entries are removed (they were kept forever)
+- **Miners that authorize without subscribing** got `null` as the extranonce2 size in `mining.set_extranonce`
+
 ## v1.5.8
 
 ### Fixed
