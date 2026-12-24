@@ -10,17 +10,9 @@ var myCoin = {
   "symbol": "BTC",
   "algorithm": "sha256",
   "reward": "POW",
-  "asicboost": true,
-  "versionMask": "0x3fffe000",
-  "enforcePoolVersionMask": true,
-  "versionRollingMinBits": 16,
-  "asicboostMinDifficulty": 1000,
-  "asicboostMaxClients": 1000,
-  "multiVersion": {
-    "enabled": true,
-    "maxVersions": 4,
-    "generationMode": "sequential"
-  },
+  "versionMask": "0x1fffe000",          // Version bits miners may roll (AsicBoost). Optional: the default is
+                                         // the BIP320 mask 0x1fffe000 (bits 13-28); bits outside it are ignored
+  "versionRollingMinBits": 16,          // Bits a miner needs when it does not say so itself (default 16)
   "coinbasePayouts": {
     "enabled": false,
     "coinbaseOnly": false,
@@ -67,7 +59,6 @@ var pool = Stratum.createPool({
     // Basic settings
     "enabled": true,                     // Enable this pool
     "coin": "bitcoin.json",              // Reference to coin config file
-    "asicboost": true,                   // Enable ASICBoost for this pool
     "blockIdentifier": "",               // Text embedded in the coinbase scriptSig, wrapped in slashes
                                           // (e.g. "mypool.com" -> "/mypool.com/"). Threaded per-coin all
                                           // the way through transaction building, so different coins in

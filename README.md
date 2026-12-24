@@ -70,7 +70,6 @@ This server was built to be more efficient and easier to setup, maintain and sca
 
 - ✓ **AsicBoost Support** - Overt AsicBoost with version rolling
 - ✓ **Version Rolling (BIP320)** - Efficient nonce space distribution
-- ✓ **Multi-Version Support** - `mining.multi_version` extension for overt AsicBoost ([Stratum Extensions](guides/stratum-extensions.md))
 - ✓ **Solo Mining Mode** - Direct mining without pool shares
 - ✓ **Proper PROP Implementation** - Fair proportional reward distribution
 - ✓ **Advanced Security Module** - Comprehensive DDoS protection and rate limiting ([Security](guides/security.md))
@@ -106,17 +105,8 @@ var bitcoin = {
   symbol: "BTC",
   algorithm: "sha256",
   reward: "POW",
-  asicboost: true,
-  versionMask: "0x3fffe000",
-  enforcePoolVersionMask: true,
+  versionMask: "0x1fffe000", // bits miners may roll (BIP320)
   versionRollingMinBits: 16,
-  asicboostMinDifficulty: 1000,
-  asicboostMaxClients: 1000,
-  multiVersion: {
-    enabled: true,
-    maxVersions: 4,
-    generationMode: "sequential",
-  },
   coinbasePayouts: {
     enabled: false,
     coinbaseOnly: false,
@@ -132,11 +122,10 @@ var bitcoin = {
   minConf: 101, // Informational only — real gate is paymentProcessing.minConf
 };
 
-// Create pool with AsicBoost enabled
+// Create the pool (AsicBoost / version rolling is always available)
 var pool = Stratum.createPool({
   coin: bitcoin,
   address: "bc1qpool...",
-  asicboost: true,
   // ... other configuration
 });
 ```
@@ -145,7 +134,7 @@ var pool = Stratum.createPool({
 
 - [Configuration](guides/configuration.md) - coin object, `createPool` options (security, payments, ports, daemons), events, solo mining ports
 - [Merged Mining](guides/merged-mining.md) - aux coins, groups, `getblocktemplate` mode, aux blocknotify, the `auxBlock` event
-- [Stratum Extensions](guides/stratum-extensions.md) - `mining.configure`, `mining.multi_version`, `mining.suggest_difficulty`
+- [Stratum Extensions](guides/stratum-extensions.md) - `mining.configure` (version rolling), `mining.set_version_mask`, `mining.suggest_difficulty`
 - [Security](guides/security.md) - rate limiting, progressive bans, WSL2 / proxy notes
 - [Changelog](CHANGELOG.md) - release notes
 

@@ -6,50 +6,20 @@ This implementation supports the following stratum extensions:
 
 - `mining.subscribe` with version rolling support
 - `mining.configure` for AsicBoost negotiation
-- `mining.multi_version` for overt AsicBoost with multiple versions
+- `mining.set_version_mask` - answered with the mask the miner negotiated
 - `mining.suggest_difficulty` — miner-requested starting difficulty, honored alongside the pool's own per-port default
 - `mining.submit` with version bits
 
-## mining.multi_version Support
+## Version rolling (AsicBoost)
 
-The `mining.multi_version` extension allows miners to request multiple block versions simultaneously, enabling overt AsicBoost mining. This is an alternative to `mining.configure` version rolling.
+Miners that support overt AsicBoost negotiate version rolling with `mining.configure` ([BIP 310](https://bips.dev/310/)). It is available on every port; no setting is needed.
 
-### How it works:
+1. Miner sends: `{"method": "mining.configure", "params": [["version-rolling"], {"version-rolling.mask": "ffffffff", "version-rolling.min-bit-count": 2}]}`
+2. The pool answers with the bits both sides allow: `{"version-rolling": true, "version-rolling.mask": "1fffe000", ...}`
+3. The miner changes only those bits of the job's version and sends its version as the sixth `mining.submit` parameter. The pool takes the bits inside the mask from it and the rest from the job, so the full version and the rolled bits alone both work
 
-1. Miner sends: `{"method": "mining.multi_version", "params": [4]}`
-2. Pool responds with `result: true` if enabled
-3. Pool sends jobs with multiple versions in `mining.notify`
-4. Miner can use any of the provided versions for share submission
+The pool never offers more than the [BIP 320](https://bips.dev/320/) bits, `1fffe000` (bits 13-28). A narrower `versionMask` in the coin config is respected; a wider one, such as the `0x3fffe000` of earlier example configs, is cut down to it.
 
-### Coin Configuration:
+## Unsupported methods
 
-```javascript
-{
-  "name": "bitcoin",
-  "symbol": "BTC",
-  "algorithm": "sha256",
-  // ... other config ...
-
-  "multiVersion": {
-    "enabled": true,        // Enable mining.multi_version support
-    "maxVersions": 4,       // Maximum versions a miner can request (1-16)
-    "mode": "sequential"    // Version generation mode: "sequential"
-  }
-}
-```
-
-### Configuration Options:
-
-| Option        | Type    | Default      | Description                                    |
-| ------------- | ------- | ------------ | ---------------------------------------------- |
-| `enabled`     | boolean | false        | Enable/disable multi_version support           |
-| `maxVersions` | number  | 4            | Maximum number of versions a miner can request |
-| `mode`        | string  | "sequential" | How versions are generated ("sequential")      |
-
-### Miner Compatibility:
-
-Miners supporting `mining.multi_version`:
-
-- Custom firmware with multi_version support
-- Some Bitmain firmware variants
-- Mining proxies with multi_version capability
+`mining.multi_version` was removed in v1.5.10: use `mining.configure`. A miner that still sends it gets the error `Unknown method` and can go on mining without it. The coin settings `multiVersion`, `asicboost`, `enforcePoolVersionMask`, `asicboostMinDifficulty` and `asicboostMaxClients` have no effect and can be deleted.

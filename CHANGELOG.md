@@ -4,6 +4,17 @@ All notable changes to this stratum-pool fork, newest first. [sha256-nomp](https
 
 ## [Unreleased]
 
+### Fixed
+
+- **The pool offered a version bit it did not accept.** With `versionMask` `0x3fffe000` (the old default and example value) a miner that asked for the full mask was granted bit 29, but the share check ignored that bit, so shares that rolled it were refused as low difficulty. The pool now offers at most the BIP320 mask `0x1fffe000`, whatever the coin config says
+- **`mining.set_version_mask` was answered with the pool's mask**, not the one negotiated with that miner, and with a `0x` prefix
+- **Shares with all rolled bits zero were checked with the wrong version** when the job's version has bits set inside the mask (soft-fork signaling), and refused. The submitted bits are now always used, against the version of the share's own job
+
+### Removed
+
+- **`mining.multi_version`.** Only the first of the versions it sent was checked correctly, and they changed bits outside the BIP320 range. Miners use `mining.configure`; one that still asks gets `Unknown method`
+- `versionSource` in the `share` event. Documentation of settings that were never read: `asicboost`, `enforcePoolVersionMask`, `asicboostMinDifficulty`, `asicboostMaxClients`
+
 ## v1.5.9
 
 ### Fixed
