@@ -4,6 +4,8 @@ All notable changes to this stratum-pool fork, newest first. [sha256-nomp](https
 
 ## [Unreleased]
 
+## v1.5.9
+
 ### Fixed
 
 - **Rigs on different threads could get the same work.** Each cluster fork started its extranonce1 counter from a random number of which only 5 bits were kept, so with 4 forks about 18% of restarts gave two forks the same counter: their miners got the same extranonce1 in pairs and partly hashed the same work (seen live as the same share, and once the same block, from two rigs). Extranonce1 now starts with the fork ID, so forks can never overlap (up to 256 forks); the rest counts up from a random start. A configured `instanceId` (0-255) sets that start instead

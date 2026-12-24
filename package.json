@@ -1,6 +1,6 @@
 {
   "name": "stratum-pool",
-  "version": "1.5.8",
+  "version": "1.5.9",
   "description": "High performance stratum pool server with solo mining and ASICBoost support",
   "keywords": [
     "stratum",
